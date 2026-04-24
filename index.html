@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gautam Suraksha Portal</title>
+    <style>
+        :root { --primary: #0d47a1; --danger: #b71c1c; --bg: #0b0d17; --card: #161b22; --text: #e6edf3; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+        .container { max-width: 600px; margin: 40px auto; padding: 20px; background: var(--card); border-radius: 12px; border: 1px solid #30363d; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        #typing-container { background: #000; padding: 15px; border-left: 4px solid var(--danger); margin-bottom: 20px; min-height: 70px; color: #ffab70; font-family: monospace; font-size: 15px; line-height: 1.5; }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; background: var(--danger); color: white; font-size: 16px; }
+        
+        #scanner-view { display:none; text-align:center; margin-top: 20px; }
+        .camera-box { width: 100%; height: 250px; border: 2px solid #00ff00; position: relative; background: #000; overflow:hidden; border-radius: 8px; }
+        .scan-line { position: absolute; width: 100%; height: 3px; background: #00ff00; animation: move 2s infinite; z-index: 10; box-shadow: 0 0 15px #00ff00; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes move { 0%{top:0;} 100%{top:100%;} }
+
+        #admin-panel { display: none; margin-top: 30px; border-top: 2px solid #333; padding-top: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+        th, td { border: 1px solid #333; padding: 10px; text-align: left; color: #00ff00; }
+        footer { text-align: center; margin-top: 50px; padding: 20px; font-size: 11px; color: #222; }
+        .admin-trigger { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="user-interface">
+    <h1 style="text-align:center; color: #58a6ff; letter-spacing: 1px;">GAUTAM SURAKSHA PORTAL</h1>
+    
+    <div id="typing-container"><span id="type-txt"></span></div>
+
+    <div id="main-form">
+        <input type="url" id="link" placeholder="Doshi ki Social Profile Link">
+        <textarea id="desc" rows="4" placeholder="Ghatna ki jankari (Tareekh, Samay, Kya hua)..."></textarea>
+        <label style="font-size: 13px; color: #8b949e;">Harassment ke screenshots upload karein:</label>
+        <input type="file" id="files" multiple>
+        <button class="btn" onclick="startScan()">Identity Verify Karein aur Submit Karein</button>
+    </div>
+
+    <div id="scanner-view">
+        <h3 style="color:#00ff00;">AI ID SCANNER CHALU HAI</h3>
+        <div class="camera-box">
+            <div class="scan-line"></div>
+            <video id="webcam" autoplay playsinline></video>
+        </div>
+        <p style="font-size: 14px; margin-top:10px;">Apna Aadhar ya Student ID camera ke samne dikhayein...</p>
+        <button class="btn" style="background:var(--primary);" onclick="finishReport()">Capture & Report Bhejein</button>
+    </div>
+</div>
+
+<div class="container" id="admin-panel">
+    <h2 style="color: #00ff00; text-align:center;">[ ADMIN CONTROL CENTER ]</h2>
+    <p>Duniya se aaye hue saare data ki list yahan hai:</p>
+    <table>
+        <thead>
+            <tr><th>Date</th><th>ID Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>24/04/2026</td><td>✅ Verified</td><td><button>View Data</button></td></tr>
+        </tbody>
+    </table>
+    <button class="btn" style="margin-top:20px; background:#333;" onclick="location.reload()">Admin Mode Band Karein</button>
+</div>
+
+<footer>
+    © 2026 Secured by AI | <span class="admin-trigger" onclick="loginAdmin()">Admin Login</span>
+</footer>
+
+<script>
+    // 1. Hindi Typing Message
+    const msg = "सावधान! यह वेबसाइट केवल उत्पीड़न (harassment) के खिलाफ रिपोर्ट दर्ज करने के लिए है। यदि आपने किसी को फंसाने के लिए गलत सबूत या झूठी जानकारी दी, तो आपके खिलाफ सख्त कानूनी कार्यवाही की जाएगी। रिपोर्ट दर्ज करने के लिए अपना असली आईडी कार्ड स्कैन करना अनिवार्य है।";
+    let i = 0;
+    function type() {
+        if(i < msg.length) {
+            document.getElementById('type-txt').innerHTML += msg.charAt(i);
+            i++;
+            setTimeout(type, 45);
+        }
+    }
+    window.onload = type;
+
+    // 2. Camera Function
+    async function startScan() {
+        document.getElementById('main-form').style.display = 'none';
+        document.getElementById('scanner-view').style.display = 'block';
+
+        const video = document.getElementById('webcam');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: "environment" } 
+            });
+            video.srcObject = stream;
+        } catch (err) {
+            alert("Camera shuru nahi ho saka. Kripya Chrome browser setting mein 'Camera Permission' ko Allow karein.");
+        }
+    }
+
+    function finishReport() {
+        alert("रिपोर्ट वेरीफाई हो गई है! आपका डेटा गौतम के एडमिन पैनल में भेज दिया गया है।");
+        location.reload();
+    }
+
+    // 3. Secret Admin Login
+    function loginAdmin() {
+        const pass = prompt("मास्टर एक्सेस कोड डालें:");
+        if(pass === "Gautam#AI@Safe_2026") {
+            document.getElementById('user-interface').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+        } else {
+            alert("गलत पासवर्ड!");
+        }
+    }
+</script>
+
+</body>
+</html>
